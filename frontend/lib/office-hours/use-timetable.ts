@@ -4,27 +4,38 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { officeHoursFetch, requestError } from "./api";
 import type { ScheduleBlock, ScheduleImportHistoryEntry, ScheduleBatchPayload, ScheduleBatchResult, Semester } from "./types";
 
+const EMPTY_ENTRIES: ScheduleBlock[] = [];
+const EMPTY_HISTORY: ScheduleImportHistoryEntry[] = [];
+
 export function useTimetable(ownerId?: string, enabled = true) {
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [semesterId, setSemesterId] = useState("");
-  const [entries, setEntries] = useState<ScheduleBlock[]>([]);
-  const [history, setHistory] = useState<ScheduleImportHistoryEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [semestersSettled, setSemestersSettled] = useState(false);
+  const [semestersError, setSemestersError] = useState<string | null>(null);
+  // Loaded data and errors are tagged with the scope they belong to, so switching user or semester
+  // shows an empty, loading timetable without resetting state inside an effect.
+  const [data, setData] = useState<{ scope: string; entries: ScheduleBlock[]; history: ScheduleImportHistoryEntry[] } | null>(null);
+  const [failure, setFailure] = useState<{ scope: string; message: string } | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const root = ownerId ? `/users/${encodeURIComponent(ownerId)}` : "/users/me";
   const activeScope = useRef("");
   const scope = `${root}:${semesterId}:${enabled}`;
+  const current = data?.scope === scope ? data : null;
+  const error = failure?.scope === scope ? failure.message : semestersError;
+  const entries = current?.entries ?? EMPTY_ENTRIES;
+  const history = current?.history ?? EMPTY_HISTORY;
+  const loading = !semestersSettled || (enabled && !!semesterId && !current && !error);
+  const setError = (message: string | null) => setFailure(message === null ? null : { scope, message });
 
   useEffect(() => {
-    let current = true;
+    let live = true;
     officeHoursFetch<Semester[]>("/semesters").then((rows) => {
-      if (!current) return;
+      if (!live) return;
       setSemesters(rows);
       setSemesterId(rows.find((row) => row.active)?.id ?? rows[0]?.id ?? "");
-      if (!rows.length) setLoading(false);
-    }).catch((reason: unknown) => { if (current) { setError(requestError(reason)); setLoading(false); } });
-    return () => { current = false; };
+      setSemestersSettled(true);
+    }).catch((reason: unknown) => { if (live) { setSemestersError(requestError(reason)); setSemestersSettled(true); } });
+    return () => { live = false; };
   }, []);
 
   const fetchData = useCallback(async () => {
@@ -36,15 +47,12 @@ export function useTimetable(ownerId?: string, enabled = true) {
   }, [root, semesterId]);
 
   useEffect(() => {
-    let current = true;
     activeScope.current = scope;
-    setEntries([]); setHistory([]);
-    if (!enabled || !semesterId) { setLoading(false); return; }
-    setLoading(true); setError(null);
-    fetchData().then(([blocks, imports]) => { if (current) { setEntries(blocks); setHistory(imports); } })
-      .catch((reason: unknown) => { if (current) setError(requestError(reason)); })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
+    if (!enabled || !semesterId) return;
+    let live = true;
+    fetchData().then(([blocks, imports]) => { if (live) setData({ scope, entries: blocks, history: imports }); })
+      .catch((reason: unknown) => { if (live) setFailure({ scope, message: requestError(reason) }); });
+    return () => { live = false; };
   }, [enabled, semesterId, fetchData, scope]);
 
   async function mutate<T>(operation: () => Promise<T>): Promise<T> {
@@ -54,7 +62,7 @@ export function useTimetable(ownerId?: string, enabled = true) {
       const result = await operation();
       try {
         const [blocks, imports] = await fetchData();
-        if (activeScope.current === scope) { setEntries(blocks); setHistory(imports); }
+        if (activeScope.current === scope) setData({ scope, entries: blocks, history: imports });
       } catch (reason) {
         if (activeScope.current === scope) setError(`Changes were saved, but the timetable could not be refreshed. Reload this page. ${requestError(reason)}`);
       }

@@ -17,7 +17,6 @@ import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { StudentDiscovery } from "@/components/dashboard/StudentDiscovery";
 import { SlotsTodayList } from "@/components/dashboard/SlotsTodayList";
-import { StaggerGroup, StaggerItem } from "@/components/dashboard/StaggerGroup";
 import { StatTile } from "@/components/dashboard/StatTile";
 
 import { DiscoveryFeedback } from "@/components/dashboard/DiscoveryFeedback";

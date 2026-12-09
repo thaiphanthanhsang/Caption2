@@ -12,27 +12,40 @@ interface RegenerationResult {
   retainedCount: number;
 }
 
+const EMPTY_RULES: AvailabilityRule[] = [];
+const EMPTY_EXCEPTIONS: AvailabilityException[] = [];
+
 export function useAvailability(lecturerId: string) {
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [semesterId, setSemesterId] = useState("");
-  const [rules, setRules] = useState<AvailabilityRule[]>([]);
-  const [exceptions, setExceptions] = useState<AvailabilityException[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [semestersSettled, setSemestersSettled] = useState(false);
+  const [semestersError, setSemestersError] = useState<string | null>(null);
+  // Loaded data, errors and the regeneration summary are tagged with the lecturer/semester scope they
+  // belong to, so switching scope shows an empty, loading view without resetting state inside an effect.
+  const [data, setData] = useState<{ scope: string; rules: AvailabilityRule[]; exceptions: AvailabilityException[] } | null>(null);
+  const [failure, setFailure] = useState<{ scope: string; message: string } | null>(null);
+  const [note, setNote] = useState<{ scope: string; message: string } | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<string | null>(null);
   const root = `/lecturers/${encodeURIComponent(lecturerId)}`;
   const scope = `${root}:${semesterId}`;
   const activeScope = useRef("");
+  const current = data?.scope === scope ? data : null;
+  const error = failure?.scope === scope ? failure.message : semestersError;
+  const summary = note?.scope === scope ? note.message : null;
+  const rules = current?.rules ?? EMPTY_RULES;
+  const exceptions = current?.exceptions ?? EMPTY_EXCEPTIONS;
+  const loading = !semestersSettled || (!!lecturerId && !!semesterId && !current && !error);
+  const setError = (message: string | null) => setFailure(message === null ? null : { scope, message });
+  const setSummary = (message: string | null) => setNote(message === null ? null : { scope, message });
 
   useEffect(() => {
-    let current = true;
+    let live = true;
     officeHoursFetch<Semester[]>("/semesters").then((rows) => {
-      if (!current) return;
+      if (!live) return;
       setSemesters(rows); setSemesterId(rows.find((term) => term.active)?.id ?? rows[0]?.id ?? "");
-      if (!rows.length) setLoading(false);
-    }).catch((reason: unknown) => { if (current) { setError(requestError(reason)); setLoading(false); } });
-    return () => { current = false; };
+      setSemestersSettled(true);
+    }).catch((reason: unknown) => { if (live) { setSemestersError(requestError(reason)); setSemestersSettled(true); } });
+    return () => { live = false; };
   }, []);
 
   const fetchData = useCallback(() => Promise.all([
@@ -41,15 +54,12 @@ export function useAvailability(lecturerId: string) {
   ]), [root, semesterId]);
 
   useEffect(() => {
-    let current = true;
     activeScope.current = scope;
-    setRules([]); setExceptions([]); setSummary(null);
-    if (!lecturerId || !semesterId) { setLoading(false); return; }
-    setLoading(true); setError(null);
-    fetchData().then(([weekly, dated]) => { if (current) { setRules(weekly); setExceptions(dated); } })
-      .catch((reason: unknown) => { if (current) setError(requestError(reason)); })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
+    if (!lecturerId || !semesterId) return;
+    let live = true;
+    fetchData().then(([weekly, dated]) => { if (live) setData({ scope, rules: weekly, exceptions: dated }); })
+      .catch((reason: unknown) => { if (live) setFailure({ scope, message: requestError(reason) }); });
+    return () => { live = false; };
   }, [fetchData, lecturerId, semesterId, scope]);
 
   async function mutate<T>(operation: () => Promise<T>): Promise<T> {
@@ -59,7 +69,7 @@ export function useAvailability(lecturerId: string) {
       const result = await operation();
       try {
         const [weekly, dated] = await fetchData();
-        if (activeScope.current === scope) { setRules(weekly); setExceptions(dated); }
+        if (activeScope.current === scope) setData({ scope, rules: weekly, exceptions: dated });
       } catch (reason) {
         if (activeScope.current === scope) setError(`Changes were saved. Reload this page to refresh availability. ${requestError(reason)}`);
       }

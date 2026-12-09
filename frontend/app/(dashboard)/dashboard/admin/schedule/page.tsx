@@ -244,19 +244,20 @@ function ManualEntryTab({
 
 // ---- Admin aggregate timetable search ----------------------------------------
 function BusyBlockSearch({ semesterId }: { semesterId: string }) {
-  const [entries, setEntries] = useState<AdminScheduleEntry[]>([]);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("ALL");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // The result is tagged with its semester, so changing semester shows loading without resetting state in the effect.
+  const [result, setResult] = useState<{ semesterId: string; entries: AdminScheduleEntry[]; error: string | null } | null>(null);
+  const loaded = result?.semesterId === semesterId ? result : null;
+  const loading = !!semesterId && !loaded;
+  const error = loaded?.error ?? null;
+  const entries = loaded?.entries ?? [];
   useEffect(() => {
+    if (!semesterId) return;
     let current = true;
-    if (!semesterId) { setLoading(false); return; }
-    setLoading(true); setError(null);
     loadAllPages<AdminScheduleEntry>(`/schedule-entries?semesterId=${encodeURIComponent(semesterId)}`)
-      .then((rows) => { if (current) setEntries(rows); })
-      .catch((reason: unknown) => { if (current) setError(requestError(reason)); })
-      .finally(() => { if (current) setLoading(false); });
+      .then((rows) => { if (current) setResult({ semesterId, entries: rows, error: null }); })
+      .catch((reason: unknown) => { if (current) setResult({ semesterId, entries: [], error: requestError(reason) }); });
     return () => { current = false; };
   }, [semesterId]);
   const normalized = query.trim().toLowerCase();

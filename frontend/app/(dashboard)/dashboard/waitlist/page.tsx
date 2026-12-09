@@ -53,9 +53,10 @@ function WaitlistEntryCard({
 
   useEffect(() => {
     if (entry.status !== "OFFERED" || !entry.offeredExpiresAt) return;
-    setRemainingSeconds(secondsUntil(entry.offeredExpiresAt));
-    const timer = window.setInterval(() => setRemainingSeconds(secondsUntil(entry.offeredExpiresAt)), 1000);
-    return () => window.clearInterval(timer);
+    const tick = () => setRemainingSeconds(secondsUntil(entry.offeredExpiresAt));
+    const first = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 1000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
   }, [entry.offeredExpiresAt, entry.status]);
 
   if (entry.status === "OFFERED" && entry.offeredStartAt && entry.offeredExpiresAt) {

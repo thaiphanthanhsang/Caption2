@@ -21,8 +21,8 @@ export default function AnalyticsPage() {
   return <AnalyticsReports key={user.id} />;
 }
 function AnalyticsReports() {
-  const today = schoolDate(new Date().toISOString());
-  const initialFrom = schoolDate(new Date(Date.now() - 29 * 86400000).toISOString());
+  // The default 30-day range is fixed when the page opens.
+  const [{ today, initialFrom }] = useState(() => ({ today: schoolDate(new Date().toISOString()), initialFrom: schoolDate(new Date(Date.now() - 29 * 86400000).toISOString()) }));
   const [from, setFrom] = useState(initialFrom); const [to, setTo] = useState(today); const [department, setDepartment] = useState(""); const [includeOverrides, setIncludeOverrides] = useState(false);
   const [query, setQuery] = useState(`from=${initialFrom}&to=${today}`); const [revision, setRevision] = useState(0);
   const load = useDiscovery<AdvisorLoad[]>(`/admin/analytics/advisor-load?${query}`, { revision });

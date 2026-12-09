@@ -8,11 +8,12 @@ import { Card } from "./Card";
 import { FormField, TextInput } from "./FormField";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { useNow } from "./NextUpCard";
 export function GroupMembers({ booking, onChanged }: { booking: LiveBooking; onChanged: () => void }) {
   const { user } = useAuth(); const router = useRouter();
   const [email, setEmail] = useState(""); const [pending, setPending] = useState(false); const [error, setError] = useState<string>();
-  const [removing, setRemoving] = useState<string>(); const busy = useRef(false);
-  const editable = (booking.status === "PENDING" || booking.status === "CONFIRMED") && new Date(booking.startAt).getTime() > Date.now();
+  const [removing, setRemoving] = useState<string>(); const busy = useRef(false); const now = useNow();
+  const editable = (booking.status === "PENDING" || booking.status === "CONFIRMED") && new Date(booking.startAt).getTime() > now;
   const member = user?.id === booking.studentId || booking.participants.some((person) => person.id === user?.id);
   async function add(event: React.FormEvent) {
     event.preventDefault(); if (busy.current) return; busy.current = true; setPending(true); setError(undefined);

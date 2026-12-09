@@ -17,6 +17,7 @@ import { RescheduleModal } from "@/components/dashboard/RescheduleModal";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useNow } from "@/components/dashboard/NextUpCard";
 
 export default function BookingDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -36,6 +37,7 @@ function BookingDetail({ id }: { id: string }) {
   const [reason, setReason] = useState("");
   const [confirmation, setConfirmation] = useState<"cancel" | "decline" | "no-show" | null>(null);
   const [rescheduling, setRescheduling] = useState(false);
+  const now = useNow();
   const busy = useRef(false);
   async function transition(action: string) {
     if (busy.current) return; busy.current = true; setPending(true); setError(undefined); setMessage(undefined);
@@ -49,7 +51,7 @@ function BookingDetail({ id }: { id: string }) {
   const owner = booking?.studentId === user?.id;
   const lecturer = user?.role === "LECTURER" && booking?.lecturerId === user.id;
   const active = booking?.status === "PENDING" || booking?.status === "CONFIRMED";
-  const ended = booking ? new Date(booking.endAt).getTime() <= Date.now() : false;
+  const ended = booking ? new Date(booking.endAt).getTime() <= now : false;
   return <div className="flex flex-col gap-5">
     <Link className="text-sm font-semibold text-[var(--brand-600)]" href="/dashboard/bookings">← Back to bookings</Link>
     <DiscoveryFeedback {...result} />
