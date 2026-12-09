@@ -9,17 +9,20 @@ function load(relative) {
   const output = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText;
-  const module = { exports: {} };
+  const compiled = { exports: {} };
   new Function("require", "module", "exports", output)((name) => {
     assert.equal(name, "@/lib/prng", "Unexpected engine runtime dependency");
     return load("lib/prng.ts");
-  }, module, module.exports);
-  return module.exports;
+  }, compiled, compiled.exports);
+  return compiled.exports;
 }
 const { allocate } = load("lib/allocation/engine.ts");
 const { mulberry32, seededHash } = load("lib/prng.ts");
-const vector = JSON.parse(fs.readFileSync(path.join(root, "../backend/version1/src/test/resources/allocation-vectors.json"), "utf8"));
-assert.deepEqual(vector, JSON.parse(fs.readFileSync(path.join(root, "../backend/version2/web/src/test/resources/allocation-vectors.json"), "utf8")), "Backend allocation fixtures must agree");
+// The fixtures shared with the Java tests live in backend/version2; when the legacy backend/version1
+// copy is present as well, both must still agree.
+const vector = JSON.parse(fs.readFileSync(path.join(root, "../backend/version2/web/src/test/resources/allocation-vectors.json"), "utf8"));
+const legacy = path.join(root, "../backend/version1/src/test/resources/allocation-vectors.json");
+if (fs.existsSync(legacy)) assert.deepEqual(JSON.parse(fs.readFileSync(legacy, "utf8")), vector, "Backend allocation fixtures must agree");
 const now = new Date(vector.now);
 for (const [policy, expected] of Object.entries(vector.expected)) {
   const result = allocate(vector.candidates, policy, {}, vector.seed, now);

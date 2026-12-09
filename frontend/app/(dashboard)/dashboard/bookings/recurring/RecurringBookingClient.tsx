@@ -30,11 +30,14 @@ function RecurringConsole() {
   const isStudent = user?.role === "STUDENT";
   const list = useDiscovery<LiveRecurringSeries[]>(isStudent ? "/bookings/recurring" : null, { revision });
   const semesters = useDiscovery<Semester[]>(isStudent ? "/semesters" : null);
-  const [lecturers, setLecturers] = useState<Lecturer[]>([]); const [lookupError, setLookupError] = useState<string>(); const [lookupLoading, setLookupLoading] = useState(isStudent); const [attempt, setAttempt] = useState(0);
+  // Each lookup result is tagged with its attempt, so a retry shows loading again without resetting state in the effect.
+  const [attempt, setAttempt] = useState(0);
+  const [lookup, setLookup] = useState<{ attempt: number; lecturers: Lecturer[]; error?: string }>({ attempt: -1, lecturers: [] });
+  const lookupLoading = isStudent && lookup.attempt !== attempt; const lookupError = lookupLoading ? undefined : lookup.error; const lecturers = lookup.lecturers;
   useEffect(() => {
     if (!isStudent) return;
-    let alive = true; setLookupLoading(true); setLookupError(undefined);
-    loadAllPages<Lecturer>("/lecturers?availableOnly=false").then((rows) => { if (alive) setLecturers(rows); }, (failure) => { if (alive) setLookupError(requestError(failure)); }).finally(() => { if (alive) setLookupLoading(false); });
+    let alive = true;
+    loadAllPages<Lecturer>("/lecturers?availableOnly=false").then((rows) => { if (alive) setLookup({ attempt, lecturers: rows }); }, (failure) => { if (alive) setLookup((previous) => ({ attempt, lecturers: previous.lecturers, error: requestError(failure) })); });
     return () => { alive = false; };
   }, [isStudent, attempt]);
   const [lecturerId, setLecturerId] = useState(search.get("lecturer") ?? ""); const [semesterId, setSemesterId] = useState("");

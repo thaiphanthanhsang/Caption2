@@ -13,6 +13,11 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  // Node helper scripts (npm run start / test:allocation) are CommonJS by design.
+  {
+    files: ["scripts/**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   // docs/SHADCN-REFACTOR-PLAN.md Phase 7: app code should use components/ui
   // (Button, Input, SelectField, Textarea) instead of hand-styled form controls.
   // "warn" because a few bespoke surfaces (slot tiles, row buttons, avatar grid)

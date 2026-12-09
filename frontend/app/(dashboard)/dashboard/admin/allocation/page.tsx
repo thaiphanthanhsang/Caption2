@@ -92,10 +92,13 @@ function AllocationConsole() {
   const semesters = useDiscovery<Semester[]>("/semesters");
   const [semesterId, setSemesterId] = useState("");
   const term = semesterId || semesters.data?.find((item) => item.active)?.id || semesters.data?.[0]?.id || "";
-  const [students, setStudents] = useState<AdminUserRow[]>([]); const [peopleLoading, setPeopleLoading] = useState(true); const [peopleError, setPeopleError] = useState<string>(); const [peopleAttempt, setPeopleAttempt] = useState(0);
+  // Each load result is tagged with its attempt, so a retry shows loading again without resetting state in the effect.
+  const [peopleAttempt, setPeopleAttempt] = useState(0);
+  const [people, setPeople] = useState<{ attempt: number; students: AdminUserRow[]; error?: string }>({ attempt: -1, students: [] });
+  const peopleLoading = people.attempt !== peopleAttempt; const peopleError = peopleLoading ? undefined : people.error; const students = people.students;
   useEffect(() => {
-    let active = true; setPeopleLoading(true); setPeopleError(undefined);
-    loadAllPages<AdminUserRow>("/users?role=STUDENT").then((rows) => { if (active) setStudents(rows.filter((item) => item.active && item.role === "STUDENT")); }, (failure) => { if (active) setPeopleError(requestError(failure)); }).finally(() => { if (active) setPeopleLoading(false); });
+    let active = true;
+    loadAllPages<AdminUserRow>("/users?role=STUDENT").then((rows) => { if (active) setPeople({ attempt: peopleAttempt, students: rows.filter((item) => item.active && item.role === "STUDENT") }); }, (failure) => { if (active) setPeople((previous) => ({ attempt: peopleAttempt, students: previous.students, error: requestError(failure) })); });
     return () => { active = false; };
   }, [peopleAttempt]);
   const [slot, setSlot] = useState<AdminSlot>(); const [studentId, setStudentId] = useState(""); const [reason, setReason] = useState(""); const [seed, setSeed] = useState("");

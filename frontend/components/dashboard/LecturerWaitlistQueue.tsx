@@ -4,6 +4,7 @@ import { Card } from "./Card";
 import { DiscoveryFeedback } from "./DiscoveryFeedback";
 import { WaitlistStatusBadge } from "./WaitlistStatusBadge";
 import { Button } from "@/components/ui/button";
+import { FormField, TextInput } from "@/components/dashboard/FormField";
 import { useDiscovery } from "@/lib/office-hours/use-discovery";
 import { useNotificationState } from "@/lib/office-hours/notification-provider";
 import { officeHoursFetch, requestError } from "@/lib/office-hours/api";
@@ -30,8 +31,8 @@ export function LecturerWaitlistQueue({ lecturerId, semesterId }: { lecturerId: 
   return <div className="flex flex-col gap-4">
     <p className="text-sm text-[var(--ink-500)]">Offers follow the active allocation policy and current eligibility. Positions show registration order. The default view covers the next 14 days.</p>
     <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); setRange({ from, to }); }}>
-      <label className="text-sm">From<input required type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="block rounded border border-[var(--paper-200)] p-2" /></label>
-      <label className="text-sm">To (up to 31 days)<input required type="date" min={from} value={to} onChange={(event) => setTo(event.target.value)} className="block rounded border border-[var(--paper-200)] p-2" /></label>
+      <FormField label="From"><TextInput required type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></FormField>
+      <FormField label="To (up to 31 days)"><TextInput required type="date" min={from} value={to} onChange={(event) => setTo(event.target.value)} /></FormField>
       <Button type="submit" variant="outline">Apply dates</Button><Button type="button" variant="outline" onClick={() => { setFrom(""); setTo(""); setRange(undefined); }}>Next 14 days</Button>
     </form>
     <DiscoveryFeedback {...list} />
