@@ -1,0 +1,16 @@
+# Tests never import the developer's .env or use its database.
+spring:
+  config.import: ""
+  datasource:
+    url: ${OFFICEHOURS_TEST_DB_URL:jdbc:postgresql://localhost:25434/officehours_v2_test}
+    username: ${OFFICEHOURS_TEST_DB_USERNAME:officehours_test}
+    password: ${OFFICEHOURS_TEST_DB_PASSWORD:officehours_test}
+    # Each integration-test class caches a separate Spring context/pool.
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+app:
+  waitlist.jobs-enabled: false
+  notifications.jobs-enabled: false
+  load-dotenv: false
+  jwt.secret-key: foundation-test-secret-at-least-32-bytes-only

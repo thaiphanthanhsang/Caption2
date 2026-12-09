@@ -1,0 +1,15 @@
+name: officehours-v2-test
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: officehours_v2_test
+      POSTGRES_USER: officehours_test
+      POSTGRES_PASSWORD: officehours_test
+    ports: ["127.0.0.1:25434:5432"]
+    tmpfs: ["/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U officehours_test -d officehours_v2_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30

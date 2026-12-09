@@ -1,0 +1,417 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Phân task OfficeHours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a planning sheet — summary bands on top, then a horizontally scrolling sprint board like a timetable. */
+:root {
+  --bg: #f4f5f1;
+  --surface: #ffffff;
+  --sunk: #eceee8;
+  --ink: #1b2420;
+  --muted: #5b6660;
+  --line: #d9ded6;
+  --accent: #1f6b57;
+  --accent-soft: #dcebe4;
+  --tang: #2d5cae;
+  --tang-soft: #e1e9f7;
+  --trong: #a8640f;
+  --trong-soft: #f5e8d4;
+  --sang: #7a3d9e;
+  --sang-soft: #efe3f6;
+  --team: #5b6660;
+  --team-soft: #e7eae4;
+  --must: #1b2420;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614; --surface: #19201c; --sunk: #141a17; --ink: #e5eae6; --muted: #9ba69f; --line: #2b342f;
+    --accent: #5fc3a5; --accent-soft: #1d3a31;
+    --tang: #86a9ee; --tang-soft: #1f2b43; --trong: #e2a95b; --trong-soft: #3a2c19; --sang: #c79ae3; --sang-soft: #33243f;
+    --team: #9ba69f; --team-soft: #252d29; --must: #e5eae6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #19201c; --sunk: #141a17; --ink: #e5eae6; --muted: #9ba69f; --line: #2b342f;
+  --accent: #5fc3a5; --accent-soft: #1d3a31;
+  --tang: #86a9ee; --tang-soft: #1f2b43; --trong: #e2a95b; --trong-soft: #3a2c19; --sang: #c79ae3; --sang-soft: #33243f;
+  --team: #9ba69f; --team-soft: #252d29; --must: #e5eae6;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.005em; }
+h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700; line-height: 1.05; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 16px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+
+/* header */
+header { display: flex; flex-direction: column; gap: 14px; }
+.lede { font-size: 17px; max-width: 64ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 600; }
+
+/* status */
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.status > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.status ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.status .tag-done { color: var(--accent); }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--sunk); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+/* people */
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.person { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--pc); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.person .who { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.person .role { font-size: 13px; color: var(--pc); font-weight: 600; }
+.person .scope { font-size: 13.5px; color: var(--muted); }
+.person .nums { display: flex; gap: 20px; }
+.person .nums div { display: flex; flex-direction: column; }
+.person .nums strong { font-family: var(--font-mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.person .nums span { font-size: 12px; color: var(--muted); }
+.load { display: grid; grid-template-columns: 30px 1fr 34px; align-items: center; gap: 4px 8px; font-size: 12px; }
+.load .bar { height: 10px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
+.load .bar i { display: block; height: 100%; background: var(--pc); border-radius: 3px; }
+.load .lbl { font-family: var(--font-mono); color: var(--muted); }
+.load .val { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* sprints strip */
+.sprints { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.sprint { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sprint .dates { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.sprint p { font-size: 13px; color: var(--muted); }
+.sprint .sn { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.06em; }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.group > span { font-size: 12px; color: var(--muted); margin-right: 2px; }
+.chip { font: 500 13px var(--font-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { font: 600 13px var(--font-body); border: 1px solid var(--accent); background: var(--accent); color: var(--bg); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.spacer { flex: 1; }
+.toast { font-size: 13px; color: var(--accent); min-height: 1.2em; }
+
+/* board */
+.board-scroll { overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 1fr); gap: 14px; align-items: start; min-width: 100%; }
+.col { background: var(--sunk); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.col-head { display: flex; flex-direction: column; gap: 2px; padding: 2px 2px 6px; border-bottom: 1px solid var(--line); }
+.col-head .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.col-head .sub { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.col-copy { font: 500 12px var(--font-body); background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; text-align: left; }
+.empty { font-size: 13px; color: var(--muted); padding: 8px 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--pc); border-radius: 6px; padding: 11px 12px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.card .top { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.card .id { font-family: var(--font-mono); font-weight: 500; }
+.card .est { margin-left: auto; font-family: var(--font-mono); color: var(--muted); }
+.card .title { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.meta { display: flex; flex-wrap: wrap; gap: 5px; }
+.pill { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.owner { background: var(--pcs); color: var(--pc); border-color: transparent; font-weight: 600; }
+.pri { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; }
+.pri.Must { background: var(--must); color: var(--bg); }
+.pri.Should { background: var(--accent-soft); color: var(--accent); }
+.pri.Could { border: 1px dashed var(--muted); color: var(--muted); }
+.deps { font-size: 12px; color: var(--muted); }
+.deps .mono { color: var(--ink); }
+details { font-size: 13px; }
+summary { cursor: pointer; color: var(--accent); font-weight: 500; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+ "; font-family: var(--font-mono); }
+details[open] summary::before { content: "− "; }
+details ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+
+/* risks + guide */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel ol, .panel ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; }
+.path { font-family: var(--font-mono); font-size: 13px; line-height: 1.8; overflow-x: auto; white-space: nowrap; padding: 10px 12px; background: var(--sunk); border-radius: 6px; }
+
+@media (prefers-reduced-motion: no-preference) { .chip, .btn { transition: background-color .15s, border-color .15s, color .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">OfficeHours · CSE491 Capstone</span>
+    <h1>Phân task OfficeHours</h1>
+    <p class="lede" id="lede"></p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <section>
+    <h2>Hiện trạng</h2>
+    <div class="status">
+      <div>
+        <h3 class="tag-done">Đã có</h3>
+        <ul>
+          <li>Frontend đủ 31 trang giao diện, chạy bằng mock data.</li>
+          <li>Đăng nhập FE gọi thẳng backend, token trong <code>localStorage</code> (<code>lib/api-client.ts</code>).</li>
+          <li>Allocation engine + mô phỏng công bằng bằng TypeScript (<code>lib/allocation/</code>).</li>
+          <li>Parse PDF thời khóa biểu AAO trong trình duyệt (<code>lib/timetable/parse-pdf.ts</code>).</li>
+          <li>Backend: entity JPA, enum, <code>application.yaml</code>; hợp đồng API và DB schema đã chốt trong <code>docs/</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Chưa có</h3>
+        <ul>
+          <li>Backend chưa có controller, service, Spring Security, Flyway hay test nào.</li>
+          <li>Toàn bộ API FR-1 → FR-18: auth, semester, availability, import lịch, slot, booking, thông báo, waitlist, allocation, analytics, research.</li>
+          <li>19 file FE còn đọc <code>mock-data.ts</code>; mỗi task có ghi trang FE cần nối.</li>
+          <li><code>OfficeHours/.env</code> đang bị commit kèm mật khẩu DB và JWT secret 18 ký tự.</li>
+          <li>Nhánh <code>feature/auth</code> là bản nháp auth nâng cao, ngoài scope; chỉ tham khảo, không merge.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Ai làm gì</h2>
+      <span class="muted" style="font-size:13px">Ước lượng theo ngày công (~6 giờ tập trung)</span>
+    </div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section>
+    <h2>Sprint</h2>
+    <div class="sprints" id="sprints"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Bảng task</h2>
+      <span class="toast" id="toast" role="status" aria-live="polite"></span>
+    </div>
+    <div class="controls">
+      <div class="group" role="group" aria-label="Xem theo">
+        <span>Xem theo</span>
+        <button class="chip" data-view="sprint" aria-pressed="true">Sprint</button>
+        <button class="chip" data-view="person" aria-pressed="false">Người</button>
+      </div>
+      <div class="group" role="group" aria-label="Lọc người">
+        <span>Người</span>
+        <button class="chip" data-owner="all" aria-pressed="true">Tất cả</button>
+        <button class="chip" data-owner="tang" aria-pressed="false">Tăng</button>
+        <button class="chip" data-owner="trong" aria-pressed="false">Trọng</button>
+        <button class="chip" data-owner="sang" aria-pressed="false">Sang</button>
+        <button class="chip" data-owner="team" aria-pressed="false">Nhóm</button>
+      </div>
+      <div class="group" role="group" aria-label="Lọc mức ưu tiên">
+        <span>Ưu tiên</span>
+        <button class="chip" data-pri="all" aria-pressed="true">Tất cả</button>
+        <button class="chip" data-pri="Must" aria-pressed="false">Must</button>
+        <button class="chip" data-pri="Should" aria-pressed="false">Should</button>
+        <button class="chip" data-pri="Could" aria-pressed="false">Could</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="copyCsv">Sao chép CSV cho ClickUp</button>
+    </div>
+    <div class="board-scroll"><div class="board" id="board"></div></div>
+  </section>
+
+  <section class="two">
+    <div class="panel">
+      <h2>Đường găng & rủi ro</h2>
+      <div class="path">OH-02 → OH-03 → OH-04 → OH-19 → OH-20 → OH-26 → OH-33 → OH-34</div>
+      <ul>
+        <li><b>Tuần đầu bị chặn bởi security.</b> Trọng và Sang làm task logic thuần trước (OH-08 sinh slot, OH-11 allocate, OH-12 state machine), không cần chờ OH-03.</li>
+        <li><b>OH-02 là nút thắt.</b> Tăng nên merge migration sớm (giữa tuần 1) để mọi người viết repository trên schema thật.</li>
+        <li><b>Booking cần bảng slots.</b> OH-19 dùng kết quả OH-08; Trọng và Sang thống nhất API service sinh slot ngay sprint 1.</li>
+        <li><b>Mỗi người tự nối FE cho module của mình.</b> Thay hàm <code>getMock…</code> bằng <code>apiFetch</code> trong <code>lib/api-client.ts</code>; không tạo route BFF.</li>
+        <li><b>Không nâng cấp auth.</b> Giữ mô hình đơn giản trong <code>BACKEND-API-GUIDE-VI.md</code> §1.1; không cookie httpOnly, không Nginx, không error domain.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Đưa vào ClickUp / Trello</h2>
+      <h3>ClickUp</h3>
+      <ol>
+        <li>Bấm <b>Sao chép CSV cho ClickUp</b>, dán vào một file <code>.csv</code> mới (UTF-8). Bộ lọc người/ưu tiên đang chọn quyết định task nào được sao chép.</li>
+        <li>Trong Space: <b>Import → CSV</b>, chọn file.</li>
+        <li>Map cột: <i>Task Name</i>, <i>Description</i>, <i>Assignee</i>, <i>Priority</i>, <i>Tags</i>, <i>Start/Due Date</i>, <i>Time Estimate</i>; dùng cột <i>List</i> để tách theo sprint.</li>
+        <li>Map tên người sang tài khoản ClickUp ở bước Assignee.</li>
+      </ol>
+      <h3>Trello</h3>
+      <ol>
+        <li>Tạo 6 list theo sprint (hoặc Backlog / Doing / Review / Done và dùng label sprint).</li>
+        <li>Ở từng cột của bảng trên, bấm <b>Sao chép cho Trello</b>, rồi dán vào ô <i>Add a card</i>; Trello hỏi tạo nhiều thẻ, chọn đồng ý.</li>
+        <li>Gắn member và label Must/Should/Could theo tiền tố trên tên thẻ.</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = {"people":{"tang":{"name":"Châu Nhật Tăng","short":"Tăng","role":"Nền tảng & Danh tính","scope":"Migration, security, auth, user, semester, thông báo, analytics, deploy"},"trong":{"name":"Bình Trọng","short":"Trọng","role":"Lịch & Availability","scope":"Sinh slot, availability, import thời khóa biểu, danh bạ giảng viên, truy vấn slot, group/recurring"},"sang":{"name":"Thành Sang","short":"Sang","role":"Booking & Phân bổ","scope":"Vòng đời booking, waitlist, allocation engine, policy, nghiên cứu công bằng"},"team":{"name":"Cả nhóm","short":"Nhóm","role":"Chung","scope":"Pilot, báo cáo, bảo vệ"}},"sprints":[{"n":1,"name":"Nền tảng & Danh tính","start":"2026-10-27","end":"2026-11-09","goal":"Backend chạy từ DB trống, đăng nhập thật được, logic thuần (sinh slot, allocate) có test."},{"n":2,"name":"Lịch & Booking lõi","start":"2026-11-10","end":"2026-11-23","goal":"Import thời khóa biểu, availability, danh bạ giảng viên và tạo/duyệt booking chạy với dữ liệu thật."},{"n":3,"name":"Vòng đời booking & Thông báo","start":"2026-11-24","end":"2026-12-07","goal":"Đặt lịch end-to-end không trùng lịch, hủy/đổi lịch, thông báo realtime + email. Hết MVP Must."},{"n":4,"name":"Waitlist & Phân bổ","start":"2026-12-08","end":"2026-12-21","goal":"Slot trống được phân bổ lại theo policy, mọi quyết định có log."},{"n":5,"name":"Stretch & Pilot","start":"2026-12-22","end":"2027-01-04","goal":"Tính năng Could, công cụ nghiên cứu, deploy pilot lên VM."},{"n":6,"name":"Thí nghiệm & Báo cáo","start":"2027-01-05","end":"2027-01-18","goal":"Chạy pilot, chạy thí nghiệm policy, viết báo cáo và slide bảo vệ."}],"tasks":[{"id":"OH-01","owner":"tang","sprint":1,"pri":"Must","est":0.5,"fr":"NFR-4","tags":["DevOps"],"deps":[],"title":"Gỡ .env khỏi git, thêm .env.example, đổi JWT secret","dod":["git rm --cached OfficeHours/.env và thêm vào .gitignore","Tạo .env.example với đủ key, không có giá trị thật","JWT secret mới dài ≥ 32 byte (HS256), đổi luôn DB password đã lộ","README ghi cách tạo .env"]},{"id":"OH-02","owner":"tang","sprint":1,"pri":"Must","est":3,"fr":"NFR-2","tags":["DB"],"deps":[],"title":"Flyway migration theo capstone-db-schema.md, bỏ ddl-auto: update","dod":["V1 bật extension btree_gist, citext","Tạo bảng theo thứ tự ở BACKEND-API-GUIDE-VI §5.3 (schedule_imports trước schedule_entries)","Exclusion constraint cho bookings và slots, trigger denormalize lecturer_id/time_range","Thêm entity còn thiếu: RefreshToken, ExperimentGroup","ddl-auto: validate; chạy được từ DB trống"]},{"id":"OH-03","owner":"tang","sprint":1,"pri":"Must","est":2,"fr":"NFR-4","tags":["BE"],"deps":["OH-02"],"title":"Security nền: JWT filter, RBAC, CORS, handler lỗi","dod":["spring-boot-starter-security, stateless JWT, @PreAuthorize theo role","CORS từ CORS_ALLOWED_ORIGINS, cho phép Authorization, Content-Type, Idempotency-Key, Accept-Language","Lỗi trả { status, error, message, path, timestamp, details? }, không có code số / error domain","VALIDATION_FAILED gom mọi field sai trong details.errors"]},{"id":"OH-04","owner":"tang","sprint":1,"pri":"Must","est":2,"fr":"FR-1","tags":["BE"],"deps":["OH-03"],"title":"Auth API: register, login, refresh, logout","dod":["Băm mật khẩu bcrypt; register chỉ cho STUDENT/LECTURER","Login trả { accessToken, refreshToken, expiresIn (giây), user }; access token ~15 phút","Refresh xoay token, lưu hash trong refresh_tokens; logout 204 thu hồi session","Form login/register của FE chạy với backend thật"]},{"id":"OH-07","owner":"tang","sprint":1,"pri":"Must","est":1,"fr":"—","tags":["BE"],"deps":["OH-02"],"title":"DataSeeder: tài khoản demo, học kỳ, 4 policy","dod":["SEED_DEMO_ACCOUNTS=true tạo student@/lecturer@/admin@officehours.dev, mật khẩu password123","1 học kỳ active, vài giảng viên có availability rule","4 policy FCFS, NEED, ROUND_ROBIN, HYBRID với config mặc định (§8.3)"]},{"id":"OH-08","owner":"trong","sprint":1,"pri":"Must","est":3,"fr":"FR-3, FR-4, FR-6","tags":["BE","Test"],"deps":[],"title":"Thuật toán sinh slot (logic thuần, có unit test)","dod":["Rule → trừ BLOCK → cộng ADD → trừ lịch dạy của giảng viên","Giờ rule theo Asia/Ho_Chi_Minh, lưu UTC; dayOfWeek ISO 1–7","effectiveTo null = tới hết học kỳ","Không phụ thuộc security: bắt đầu được ngay ngày đầu sprint"]},{"id":"OH-09","owner":"trong","sprint":1,"pri":"Must","est":2,"fr":"FR-3","tags":["BE"],"deps":["OH-03","OH-08"],"title":"API availability rules","dod":["GET/POST /lecturers/{id}/availability-rules, PATCH/DELETE /availability-rules/{id}","Quyền: giảng viên chính chủ hoặc Admin","Validate end > start, độ dài ≥ slotLengthMinutes, meetingUrl https ≤ 500 ký tự","Sửa/xóa rule chỉ sinh lại slot tương lai chưa có booking"]},{"id":"OH-10","owner":"trong","sprint":1,"pri":"Must","est":1,"fr":"FR-4","tags":["BE"],"deps":["OH-09"],"title":"API availability exceptions (BLOCK / ADD)","dod":["GET/POST /lecturers/{id}/availability-exceptions, DELETE /availability-exceptions/{id}","Áp exception khi sinh slot, có test BLOCK/ADD"]},{"id":"OH-11","owner":"sang","sprint":1,"pri":"Should","est":3,"fr":"FR-13","tags":["BE","Research","Test"],"deps":[],"title":"Port allocate() từ TypeScript sang Java + test vector","dod":["mulberry32 (ép int 32-bit), seededHash, chuẩn hóa need/wait (§8.2)","4 policy FCFS, NEED, ROUND_ROBIN, HYBRID","Script xuất test vector từ lib/allocation/engine.ts; JUnit khớp winner và computedScore (numeric(10,4))","ROUND_ROBIN mọi ứng viên vượt ngưỡng → winner null; danh sách rỗng không lỗi"]},{"id":"OH-12","owner":"sang","sprint":1,"pri":"Must","est":1.5,"fr":"FR-8, FR-10","tags":["BE","Test"],"deps":[],"title":"State machine của booking + test bảng chuyển","dod":["Một service duy nhất quản lý chuyển trạng thái (§7.1)","Chỉ cho các chuyển hợp lệ; chuyển sai → 409/422","Test đủ bảng chuyển trạng thái"]},{"id":"OH-05","owner":"tang","sprint":2,"pri":"Must","est":1.5,"fr":"FR-1","tags":["BE"],"deps":["OH-04"],"title":"Quên / đặt lại mật khẩu + SMTP dev","dod":["forgot-password luôn 202, không lộ email có tồn tại","Token dùng 1 lần, TTL 30 phút, chỉ lưu hash","Mail chứa {FRONTEND_URL}/reset-password?token=…; Mailpit trong docker compose","Reset thu hồi mọi refresh token của user"]},{"id":"OH-06","owner":"tang","sprint":2,"pri":"Must","est":1.5,"fr":"FR-1","tags":["BE","FE"],"deps":["OH-04"],"title":"Hồ sơ cá nhân: /users/me + đổi mật khẩu","dod":["GET/PATCH /users/me trả UserProfile, merge notificationPrefs","POST /users/me/change-password","FE trang profile bỏ getMockNotificationPrefs, PATCH xong gọi refreshUser()"]},{"id":"OH-13","owner":"tang","sprint":2,"pri":"Must","est":1.5,"fr":"FR-2","tags":["BE","FE"],"deps":["OH-03"],"title":"Semester API + FE","dod":["CRUD /semesters, GET /semesters/active","activate trong 1 transaction (unique partial index is_active)","Xóa chỉ khi không còn dữ liệu phụ thuộc","FE bỏ getMockSemesters"]},{"id":"OH-14","owner":"tang","sprint":2,"pri":"Must","est":2,"fr":"FR-1","tags":["BE","FE"],"deps":["OH-03"],"title":"Quản lý user cho Admin + FE","dod":["GET /users có q, role, department, phân trang","GET/PATCH /users/{id}; DELETE = soft delete (is_active=false)","FE dashboard/admin/users bỏ getMockAdminUsers"]},{"id":"OH-15","owner":"tang","sprint":2,"pri":"Must","est":1,"fr":"NFR-7","tags":["DevOps"],"deps":["OH-02"],"title":"Docker compose đủ stack dev (không Nginx)","dod":["Postgres 16 + backend + Mailpit","FE 3000 và backend 8080 chạy trực tiếp, không reverse proxy","docker compose up chạy được từ máy trống; README backend"]},{"id":"OH-46","owner":"tang","sprint":2,"pri":"Should","est":1,"fr":"NFR-4","tags":["FE"],"deps":["OH-04"],"title":"Chặn route theo role ở FE + trang \"Không có quyền\"","dod":["Student/Lecturer không mở được trang /dashboard/admin/* bằng URL","Trang \"Không có quyền\" rõ ràng; backend vẫn kiểm quyền mọi endpoint"]},{"id":"OH-17","owner":"trong","sprint":2,"pri":"Must","est":3,"fr":"FR-5, FR-5a","tags":["BE"],"deps":["OH-03"],"title":"Import thời khóa biểu (batch JSON)","dod":["POST /users/me/schedule-entries/batch và /users/{userId}/… cho Admin","Validate từng dòng; 1–2.000 dòng; > 1 MiB → 413; sai schema → 422 từ chối cả batch","Chủ sở hữu lấy từ token/path, không từ body","REPLACE giữ block MANUAL, MERGE khử trùng; ghi schedule_imports trong 1 transaction"]},{"id":"OH-18","owner":"trong","sprint":2,"pri":"Must","est":2,"fr":"FR-5, FR-5a","tags":["BE","FE"],"deps":["OH-17"],"title":"Schedule entries CRUD + lịch sử import + FE","dod":["GET/POST lịch của mình, biến thể Admin, DELETE /schedule-entries/{id}","GET /users/me/schedule-imports, GET /schedule-imports (Admin, phân trang)","FE trang schedule và admin/schedule bỏ mock, gửi ScheduleBatchPayload thật"]},{"id":"OH-21","owner":"trong","sprint":2,"pri":"Must","est":2,"fr":"FR-6","tags":["BE","FE"],"deps":["OH-03"],"title":"Danh bạ giảng viên + FE","dod":["lecturer_profiles: slug, photoUrl, blurb","GET /lecturers (q, department, dayOfWeek, availableOnly, phân trang), GET /lecturers/{id}","FE LecturersBrowser và LecturerCard bỏ MockLecturer"]},{"id":"OH-22","owner":"trong","sprint":2,"pri":"Must","est":1.5,"fr":"FR-3, FR-4","tags":["FE"],"deps":["OH-09","OH-10"],"title":"FE trang availability nối API","dod":["Trang dashboard/availability đọc/ghi rule và exception thật","Hiển thị lỗi validate từ details.errors"]},{"id":"OH-19","owner":"sang","sprint":2,"pri":"Must","est":2.5,"fr":"FR-7","tags":["BE"],"deps":["OH-03","OH-08","OH-12"],"title":"Tạo booking: POST /bookings","dod":["Kiểm lại xung đột phía server: lịch sinh viên, lịch dạy, booking đã có","201 PENDING; nhiều PENDING cùng slot được phép","409 kèm details.waitlistAvailable; 422 khi trùng lịch","Hỗ trợ header Idempotency-Key"]},{"id":"OH-20","owner":"sang","sprint":2,"pri":"Must","est":2,"fr":"FR-8","tags":["BE"],"deps":["OH-19"],"title":"Duyệt / từ chối booking","dod":["Confirm đầu tiên → CONFIRMED, tự DECLINE các PENDING khác cùng transaction","Confirm sau đó → 409 SLOT_ALREADY_CONFIRMED","Rollback trước khi ghi tiếp khi vi phạm exclusion constraint","Decline nhận { reason? }"]},{"id":"OH-16","owner":"tang","sprint":3,"pri":"Must","est":1.5,"fr":"NFR-2","tags":["Test"],"deps":["OH-20"],"title":"Test đồng thời: 50 request cùng một slot","dod":["Testcontainers Postgres chạy trong mvn test","50 request song song → đúng 1 CONFIRMED, không bao giờ 2 booking chồng giờ","Hai PENDING cùng slot: confirm thứ hai trả 409"]},{"id":"OH-29","owner":"tang","sprint":3,"pri":"Must","est":2,"fr":"FR-11","tags":["BE"],"deps":["OH-20"],"title":"Thông báo: lưu trữ + REST","dod":["Phát event từ service booking, ghi bảng notifications","Danh mục 7 loại event theo §6.9","GET /notifications (unreadOnly), POST read, read-all","Render title/body theo Accept-Language en|vi"]},{"id":"OH-30","owner":"tang","sprint":3,"pri":"Must","est":2,"fr":"FR-11","tags":["BE","FE"],"deps":["OH-29"],"title":"Thông báo realtime (SSE) + FE","dod":["GET /notifications/stream (text/event-stream)","FE đọc stream bằng fetch kèm bearer (@microsoft/fetch-event-source), fallback polling ?since=","FE trang notifications và chuông thông báo bỏ getMockNotifications"]},{"id":"OH-31","owner":"tang","sprint":3,"pri":"Must","est":1.5,"fr":"FR-11","tags":["BE"],"deps":["OH-29","OH-05"],"title":"Email theo sự kiện booking","dod":["Gửi SMTP cho cùng tập event, tôn trọng NotificationPrefs","Template en/vi"]},{"id":"OH-32","owner":"tang","sprint":3,"pri":"Should","est":1,"fr":"FR-11","tags":["BE"],"deps":["OH-29"],"title":"Nhắc lịch 24 giờ trước buổi hẹn","dod":["Scheduled job phát reminder.upcoming cho cả hai bên","Không gửi trùng khi job chạy lại"]},{"id":"OH-23","owner":"trong","sprint":3,"pri":"Must","est":3,"fr":"FR-6","tags":["BE","FE"],"deps":["OH-08","OH-18","OH-19"],"title":"Truy vấn slot đặt được (query lõi) + FE","dod":["GET /lecturers/{id}/slots?week=YYYY-Www","= availability − lịch dạy − booking; đánh dấu conflict theo lịch của sinh viên đang gọi","p95 < 300 ms với dữ liệu pilot","FE trang lecturers/[id]/slots và RescheduleModal bỏ getMockLecturerWeekSlots"]},{"id":"OH-24","owner":"trong","sprint":3,"pri":"Should","est":1.5,"fr":"FR-6","tags":["BE","FE"],"deps":["OH-23"],"title":"Slot gợi ý cho dashboard sinh viên","dod":["GET /users/me/suggested-slots?category=ALL|CS|MATH|SOON, chỉ slot không trùng lịch","FE SuggestedSlotsCard và dashboard bỏ mock"]},{"id":"OH-25","owner":"trong","sprint":3,"pri":"Could","est":1,"fr":"FR-18","tags":["BE"],"deps":["OH-23"],"title":"Trang công khai + chi tiết slot","dod":["GET /public/office-hours phân trang, không lộ email/booking","GET /slots/{id}, GET /slots cho Admin","FE trang public đã nối sẵn, tự hết fallback mock khi API chạy"]},{"id":"OH-26","owner":"sang","sprint":3,"pri":"Must","est":2,"fr":"FR-9","tags":["BE"],"deps":["OH-20"],"title":"Hủy & đổi lịch booking","dod":["Cancel áp notice period cấu hình được (Admin bỏ qua)","Reschedule { newSlotId } cùng giảng viên, atomic, rollback nếu tạo mới lỗi","Có hook gọi allocation khi slot trống (stub tới sprint 4)"]},{"id":"OH-27","owner":"sang","sprint":3,"pri":"Must","est":1.5,"fr":"FR-10","tags":["BE"],"deps":["OH-20"],"title":"Hoàn thành, vắng mặt, biên bản họp","dod":["POST complete, no-show","Job tự COMPLETE booking quá end_at","PATCH /bookings/{id}/meeting-record { attended, notes? }"]},{"id":"OH-28","owner":"sang","sprint":3,"pri":"Must","est":2.5,"fr":"FR-7–FR-10","tags":["BE","FE"],"deps":["OH-19"],"title":"Danh sách & chi tiết booking + FE","dod":["GET /bookings theo role (sinh viên / hàng chờ giảng viên / Admin lọc), lọc status","GET /bookings/{id} kèm participants và timeline; meetingUrl chỉ cho người tham gia","FE bookings, bookings/[id] và dashboard home bỏ mock"]},{"id":"OH-33","owner":"sang","sprint":4,"pri":"Should","est":3,"fr":"FR-12","tags":["BE"],"deps":["OH-26"],"title":"Waitlist API","dod":["POST /slots/{id}/waitlist, GET /waitlist/me (position, desiredSlotLabel)","GET /slots/{id}/waitlist, GET /lecturers/me/slot-waitlist, DELETE /waitlist/{id}","Accept/decline offer; job quét offer hết hạn → EXPIRED rồi chạy lại allocation"]},{"id":"OH-34","owner":"sang","sprint":4,"pri":"Should","est":3,"fr":"FR-13, FR-14","tags":["BE","Research"],"deps":["OH-11","OH-33"],"title":"Chạy allocation khi slot trống","dod":["Tự chạy khi cancel/decline/offer hết hạn","Ghi allocation_events cho mọi ứng viên (SELECTED/SKIPPED), một seed chung mỗi lần chạy","Gửi offer có hạn cho người thắng","POST /slots/{id}/run-allocation cho Admin demo"]},{"id":"OH-35","owner":"sang","sprint":4,"pri":"Should","est":2,"fr":"FR-13, FR-14","tags":["BE","FE"],"deps":["OH-34"],"title":"Policy, override, nhật ký allocation + FE admin","dod":["GET/POST/PATCH /allocation-policies, activate (1 policy toàn cục)","Override: hủy OFFERED, tạo CONFIRMED, ghi OVERRIDDEN đúng CHECK constraint","GET /allocation-events có lọc","FE dashboard/admin/allocation bỏ mock"]},{"id":"OH-36","owner":"trong","sprint":4,"pri":"Should","est":1,"fr":"FR-12","tags":["FE"],"deps":["OH-33"],"title":"FE trang waitlist nối API","dod":["Trang dashboard/waitlist bỏ getMockWaitlistEntries","Nút nhận/từ chối offer, hiển thị thời hạn"]},{"id":"OH-37","owner":"trong","sprint":4,"pri":"Could","est":2.5,"fr":"FR-15","tags":["BE","FE"],"deps":["OH-28"],"title":"Group booking","dod":["POST /bookings/group với participantEmails[]; email không tồn tại → 422 kèm danh sách","Khóa slot trong transaction, vượt capacity → 409","Thêm/rời participant"]},{"id":"OH-42","owner":"trong","sprint":4,"pri":"Should","est":1,"fr":"NFR-1","tags":["Test"],"deps":["OH-23"],"title":"Đo hiệu năng truy vấn slot","dod":["Seed dữ liệu cỡ pilot","Đo p95 của GET /lecturers/{id}/slots, thêm index nếu > 300 ms"]},{"id":"OH-39","owner":"tang","sprint":4,"pri":"Could","est":3,"fr":"FR-17","tags":["BE","FE"],"deps":["OH-28","OH-34"],"title":"Admin analytics + FE","dod":["advisor-load, no-show-rate, equity (Gini), policy-comparison","FE dashboard/admin/analytics bỏ mock"]},{"id":"OH-38","owner":"trong","sprint":5,"pri":"Could","est":3,"fr":"FR-16","tags":["BE","FE"],"deps":["OH-19","OH-23"],"title":"Recurring booking + FE","dod":["POST/GET/DELETE /bookings/recurring","Kiểm xung đột từng tuần, bỏ qua tuần giảng viên có exception","FE RecurringBookingClient bỏ mock"]},{"id":"OH-40","owner":"sang","sprint":5,"pri":"Should","est":4,"fr":"Nghiên cứu","tags":["BE","FE","Research"],"deps":["OH-11"],"title":"Nghiên cứu: synthetic demand + experiments","dod":["POST /research/synthetic-demand","POST /research/experiments tạo experiment_groups + 1 kết quả mỗi policy theo policy_order","GET chi tiết, export CSV/JSON","FE dashboard/admin/research bỏ mock"]},{"id":"OH-41","owner":"tang","sprint":5,"pri":"Must","est":1.5,"fr":"NFR-7","tags":["DevOps"],"deps":["OH-15"],"title":"Deploy pilot lên 1 VM","dod":["docker compose prod; FE 3000 và backend 8080 chạy trực tiếp, không Nginx","CORS đúng origin thật, secret qua env","Backup Postgres hằng ngày"]},{"id":"OH-43","owner":"sang","sprint":6,"pri":"Should","est":2,"fr":"Nghiên cứu","tags":["Research"],"deps":["OH-40"],"title":"Chạy thí nghiệm & phân tích công bằng","dod":["So sánh 4 policy trên cùng seed","Gini, variance thời gian chờ, tỉ lệ có slot","Biểu đồ và bảng số cho chương kết quả"]},{"id":"OH-44","owner":"team","sprint":6,"pri":"Must","est":3,"fr":"—","tags":["Test"],"deps":["OH-41"],"title":"Pilot với người dùng thật + sửa lỗi","dod":["Ít nhất 1 giảng viên và nhóm sinh viên dùng thật","Ghi nhận phản hồi, sửa lỗi P0/P1"]},{"id":"OH-45","owner":"team","sprint":6,"pri":"Must","est":3,"fr":"—","tags":["Docs"],"deps":[],"title":"Báo cáo capstone & slide bảo vệ","dod":["Mỗi người viết phần module mình phụ trách","Ghép kết quả thí nghiệm, demo script, slide"]}]};
+
+const state = { view: "sprint", owner: "all", pri: "all" };
+const P = DATA.people;
+const fmt = (d) => { const [y, m, dd] = d.split("-"); return `${dd}/${m}`; };
+const fmtFull = (d) => { const [y, m, dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+const days = (n) => `${n.toString().replace(".", ",")} ngày`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sum = (arr) => arr.reduce((a, t) => a + t.est, 0);
+const personVars = (o) => `--pc:var(--${o});--pcs:var(--${o}-soft)`;
+
+function renderHeader() {
+  const t = DATA.tasks, s = DATA.sprints;
+  document.getElementById("lede").textContent =
+    `${t.length} task chia cho Châu Nhật Tăng, Bình Trọng và Thành Sang trong ${s.length} sprint hai tuần, từ ${fmtFull(s[0].start)} đến ${fmtFull(s[s.length - 1].end)}. Mỗi người sở hữu trọn một mảng: viết API backend và tự nối trang FE tương ứng.`;
+  const must = t.filter((x) => x.pri === "Must").length;
+  document.getElementById("facts").innerHTML = [
+    `<span><b class="mono">${must}</b> Must · <b class="mono">${t.filter((x) => x.pri === "Should").length}</b> Should · <b class="mono">${t.filter((x) => x.pri === "Could").length}</b> Could</span>`,
+    `<span>Tổng <b class="mono">${sum(t).toString().replace(".", ",")}</b> ngày công</span>`,
+    `<span>Mốc theo timeline trong <code>capstone-officehours-plan.md</code> §14</span>`,
+    `<span>Giả định: Thiện review PR và giữ hợp đồng API</span>`,
+  ].join("");
+}
+
+function renderPeople() {
+  const max = Math.max(...["tang", "trong", "sang"].flatMap((o) => DATA.sprints.map((s) => sum(DATA.tasks.filter((t) => t.owner === o && t.sprint === s.n)))));
+  document.getElementById("people").innerHTML = ["tang", "trong", "sang"].map((o) => {
+    const mine = DATA.tasks.filter((t) => t.owner === o);
+    const rows = DATA.sprints.map((s) => {
+      const v = sum(mine.filter((t) => t.sprint === s.n));
+      return `<span class="lbl">S${s.n}</span><span class="bar"><i style="width:${(v / max) * 100}%"></i></span><span class="val">${v ? v.toString().replace(".", ",") : "–"}</span>`;
+    }).join("");
+    return `<article class="person" style="${personVars(o)}">
+      <div class="who"><h3>${esc(P[o].name)}</h3><span class="role">${esc(P[o].role)}</span></div>
+      <p class="scope">${esc(P[o].scope)}</p>
+      <div class="nums">
+        <div><strong>${mine.length}</strong><span>task</span></div>
+        <div><strong>${sum(mine).toString().replace(".", ",")}</strong><span>ngày công</span></div>
+        <div><strong>${mine.filter((t) => t.pri === "Must").length}</strong><span>Must</span></div>
+      </div>
+      <div class="load" aria-label="Tải theo sprint (ngày công)">${rows}</div>
+    </article>`;
+  }).join("");
+}
+
+function renderSprints() {
+  document.getElementById("sprints").innerHTML = DATA.sprints.map((s) => `
+    <div class="sprint">
+      <span class="sn">SPRINT ${s.n}</span>
+      <h3>${esc(s.name)}</h3>
+      <span class="dates">${fmt(s.start)} – ${fmtFull(s.end)}</span>
+      <p>${esc(s.goal)}</p>
+    </div>`).join("");
+}
+
+function visible() {
+  return DATA.tasks.filter((t) => (state.owner === "all" || t.owner === state.owner) && (state.pri === "all" || t.pri === state.pri));
+}
+
+function card(t) {
+  const deps = t.deps.length ? `<div class="deps">Chờ: <span class="mono">${t.deps.join(", ")}</span></div>` : "";
+  const sprintPill = state.view === "person" ? `<span class="pill mono">S${t.sprint}</span>` : "";
+  return `<article class="card" style="${personVars(t.owner)}">
+    <div class="top"><span class="id">${t.id}</span><span class="pri ${t.pri}">${t.pri}</span><span class="est">${days(t.est)}</span></div>
+    <div class="title">${esc(t.title)}</div>
+    <div class="meta">
+      <span class="pill owner">${esc(P[t.owner].short)}</span>${sprintPill}
+      <span class="pill">${esc(t.fr)}</span>${t.tags.map((g) => `<span class="pill">${esc(g)}</span>`).join("")}
+    </div>
+    ${deps}
+    <details><summary>Tiêu chí hoàn thành</summary><ul>${t.dod.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></details>
+  </article>`;
+}
+
+function renderBoard() {
+  const list = visible();
+  const cols = state.view === "sprint"
+    ? DATA.sprints.map((s) => ({ key: `s${s.n}`, title: `Sprint ${s.n} · ${s.name}`, sub: `${fmt(s.start)} – ${fmt(s.end)}`, items: list.filter((t) => t.sprint === s.n) }))
+    : ["tang", "trong", "sang", "team"].filter((o) => state.owner === "all" || state.owner === o)
+        .map((o) => ({ key: o, title: P[o].name, sub: P[o].role, items: list.filter((t) => t.owner === o).sort((a, b) => a.sprint - b.sprint) }));
+  document.getElementById("board").innerHTML = cols.map((c) => `
+    <div class="col">
+      <div class="col-head">
+        <div class="row"><h3>${esc(c.title)}</h3><span class="sub">${c.items.length} · ${sum(c.items).toString().replace(".", ",")}d</span></div>
+        <span class="sub">${esc(c.sub)}</span>
+        ${c.items.length ? `<button class="col-copy" data-copy="${c.key}">Sao chép cho Trello</button>` : ""}
+      </div>
+      ${c.items.length ? c.items.map(card).join("") : `<p class="empty">Không có task khớp bộ lọc.</p>`}
+    </div>`).join("");
+  document.querySelectorAll(".col-copy").forEach((b) => b.addEventListener("click", () => {
+    const col = cols.find((c) => c.key === b.dataset.copy);
+    copy(col.items.map((t) => `[${t.pri}] ${t.id} ${t.title} (${P[t.owner].short}, ${days(t.est)})`).join("\n"), `Đã sao chép ${col.items.length} thẻ cho Trello.`);
+  }));
+}
+
+function toCsv(list) {
+  const PRI = { Must: "High", Should: "Normal", Could: "Low" };
+  const CRITICAL = ["OH-02", "OH-03", "OH-04", "OH-19", "OH-20"];
+  const usDate = (d) => { const [y, m, dd] = d.split("-"); return m + "/" + dd + "/" + y; };
+  const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const head = ["Task Name", "Description", "Assignee", "Status", "Priority", "Tags", "Start Date", "Due Date", "Time Estimate", "List"];
+  const rows = list.map((t) => {
+    const s = DATA.sprints.find((x) => x.n === t.sprint);
+    const desc = [
+      "Yêu cầu: " + t.fr,
+      t.deps.length ? "Phụ thuộc: " + t.deps.join(", ") : "",
+      "Tiêu chí hoàn thành:",
+      ...t.dod.map((d) => "- " + d),
+    ].filter(Boolean).join("\n");
+    return [
+      t.id + " " + t.title,
+      desc,
+      DATA.people[t.owner].name,
+      "to do",
+      CRITICAL.includes(t.id) ? "Urgent" : PRI[t.pri],
+      [t.pri, ...t.tags].join(","),
+      usDate(s.start),
+      usDate(s.end),
+      (t.est * 6) + "h",
+      "Sprint " + s.n + " - " + s.name,
+    ].map(q).join(",");
+  });
+  return [head.map(q).join(","), ...rows].join("\n");
+}
+
+let toastTimer;
+function copy(text, msg) {
+  const done = () => { const el = document.getElementById("toast"); el.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.textContent = ""; }, 3500); };
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch { document.getElementById("toast").textContent = "Trình duyệt chặn sao chép. Hãy mở trang trong trình duyệt khác rồi thử lại."; }
+    ta.remove();
+  };
+  try { navigator.clipboard.writeText(text).then(done, fallback); } catch { fallback(); }
+}
+
+function bindChips(attr, key) {
+  document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener("click", () => {
+    state[key] = b.dataset[attr];
+    document.querySelectorAll(`[data-${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderBoard();
+  }));
+}
+
+renderHeader(); renderPeople(); renderSprints(); renderBoard();
+bindChips("view", "view"); bindChips("owner", "owner"); bindChips("pri", "pri");
+document.getElementById("copyCsv").addEventListener("click", () => {
+  const list = visible();
+  copy(toCsv(list), `Đã sao chép CSV ${list.length} task.`);
+});
+</script>
+
+</body></html>

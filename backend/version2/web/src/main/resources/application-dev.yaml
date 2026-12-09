@@ -1,0 +1,9 @@
+springdoc:
+  api-docs.enabled: true
+  swagger-ui.enabled: true
+
+management.endpoints.web.exposure.include: health,info,metrics
+
+app.dev:
+  seed-enabled: ${DEV_SEED_ENABLED:false}
+  seed-password: ${DEV_SEED_PASSWORD:}

@@ -1,0 +1,16 @@
+package eiu.officehours.domain.error;
+
+public enum FailureKind {
+    INVALID_INPUT,
+    INVALID_STATE,
+    NOT_FOUND,
+    CONFLICT,
+    FORBIDDEN,
+    UNAUTHENTICATED,
+    CAPACITY_LIMIT,
+    PAYLOAD_LIMIT,
+    UNEXPECTED,
+    UNSUPPORTED_OPERATION,
+    UNSUPPORTED_FORMAT,
+    UNAVAILABLE_FORMAT
+}

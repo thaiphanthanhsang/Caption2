@@ -1,0 +1,933 @@
+<?xml version='1.0' encoding='utf-8'?>
+<entity-mappings xmlns="http://www.hibernate.org/xsd/orm/mapping" version="7.0" package="eiu.officehours.domain.model" access="FIELD">
+  <entity class="eiu.officehours.domain.model.AllocationEvent" access="FIELD" metadata-complete="true">
+    <table name="allocation_events" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="waitlistEntry" target-entity="eiu.officehours.domain.model.WaitlistEntry" fetch="LAZY" optional="false">
+        <join-column name="waitlist_entry_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="policy" target-entity="eiu.officehours.domain.model.AllocationPolicy" fetch="LAZY">
+        <join-column name="policy_id" />
+      </many-to-one>
+      <basic name="computedScore">
+        <column precision="10" scale="4" name="computed_score" />
+      </basic>
+      <basic name="decision">
+        <column nullable="false" column-definition="allocation_decision" name="decision" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="randomSeed">
+        <column name="random_seed" />
+      </basic>
+      <many-to-one name="overriddenBy" target-entity="eiu.officehours.domain.model.User" fetch="LAZY">
+        <join-column name="overridden_by" />
+      </many-to-one>
+      <basic name="overrideReason">
+        <column name="override_reason" />
+      </basic>
+      <basic name="allocatedAt">
+        <column name="allocated_at" />
+      </basic>
+      <basic name="runId">
+        <column name="run_id" />
+      </basic>
+      <basic name="inputSnapshot">
+        <column column-definition="jsonb" name="input_snapshot" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="reason">
+        <column length="100" name="reason" />
+      </basic>
+      <basic name="offerVersion">
+        <column name="offer_version" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.AllocationPolicy" access="FIELD" metadata-complete="true">
+    <table name="allocation_policies" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="name">
+        <column nullable="false" unique="true" length="30" name="name" />
+      </basic>
+      <basic name="config">
+        <column column-definition="jsonb" nullable="false" name="config" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="isActive">
+        <column name="is_active" />
+      </basic>
+      <basic name="version">
+        <column name="version" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.AvailabilityException" access="FIELD" metadata-complete="true">
+    <table name="availability_exceptions" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="lecturer" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="lecturer_id" nullable="false" />
+      </many-to-one>
+      <basic name="exceptionDate">
+        <column nullable="false" name="exception_date" />
+      </basic>
+      <basic name="type">
+        <column nullable="false" column-definition="exception_type" name="type" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="startTime">
+        <column nullable="false" name="start_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="endTime">
+        <column nullable="false" name="end_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="reason">
+        <column length="255" name="reason" />
+      </basic>
+      <basic name="meetingUrl">
+        <column length="500" name="meeting_url" />
+      </basic>
+      <basic name="capacity">
+        <column nullable="false" name="capacity" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.AvailabilityRule" access="FIELD" metadata-complete="true">
+    <table name="availability_rules" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="lecturer" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="lecturer_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="semester" target-entity="eiu.officehours.domain.model.Semester" fetch="LAZY" optional="false">
+        <join-column name="semester_id" nullable="false" />
+      </many-to-one>
+      <basic name="dayOfWeek">
+        <column nullable="false" name="day_of_week" />
+        <jdbc-type-name>SMALLINT</jdbc-type-name>
+      </basic>
+      <basic name="startTime">
+        <column nullable="false" name="start_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="endTime">
+        <column nullable="false" name="end_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="slotMinutes">
+        <column nullable="false" name="slot_minutes" />
+      </basic>
+      <basic name="effectiveFrom">
+        <column nullable="false" name="effective_from" />
+      </basic>
+      <basic name="effectiveTo">
+        <column name="effective_to" />
+      </basic>
+      <basic name="meetingUrl">
+        <column length="500" name="meeting_url" />
+      </basic>
+      <basic name="capacity">
+        <column nullable="false" name="capacity" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.Booking" access="FIELD" metadata-complete="true">
+    <table name="bookings" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="slot" target-entity="eiu.officehours.domain.model.Slot" fetch="LAZY" optional="false">
+        <join-column name="slot_id" nullable="false" updatable="false" />
+      </many-to-one>
+      <many-to-one name="student" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="student_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="semester" target-entity="eiu.officehours.domain.model.Semester" fetch="LAZY" optional="false">
+        <join-column name="semester_id" nullable="false" />
+      </many-to-one>
+      <basic name="lecturerId">
+        <column name="lecturer_id" insertable="false" updatable="false" />
+      </basic>
+      <basic name="status">
+        <column nullable="false" column-definition="booking_status" name="status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="isGroup">
+        <column name="is_group" />
+      </basic>
+      <basic name="topic">
+        <column length="255" name="topic" />
+      </basic>
+      <basic name="timeRange">
+        <formula>time_range::text</formula>
+      </basic>
+      <basic name="declineReason">
+        <column name="decline_reason" />
+      </basic>
+      <basic name="meetingUrl">
+        <column length="500" name="meeting_url" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+      <basic name="confirmedAt">
+        <column name="confirmed_at" />
+      </basic>
+      <basic name="cancelledAt">
+        <column name="cancelled_at" />
+      </basic>
+      <many-to-one name="cancelledBy" target-entity="eiu.officehours.domain.model.User" fetch="LAZY">
+        <join-column name="cancelled_by" />
+      </many-to-one>
+      <many-to-one name="recurringBooking" target-entity="eiu.officehours.domain.model.RecurringBooking" fetch="LAZY">
+        <join-column name="recurring_booking_id" />
+      </many-to-one>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.BookingEvent" access="FIELD" metadata-complete="true">
+    <table name="booking_events" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="sequenceNo">
+        <column insertable="false" updatable="false" name="sequence_no" />
+      </basic>
+      <many-to-one name="booking" target-entity="eiu.officehours.domain.model.Booking" fetch="LAZY" optional="false">
+        <join-column name="booking_id" />
+      </many-to-one>
+      <basic name="actorId">
+        <column name="actor_id" />
+      </basic>
+      <basic name="action">
+        <column nullable="false" length="40" name="action" />
+      </basic>
+      <basic name="fromStatus">
+        <column column-definition="booking_status" name="from_status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="toStatus">
+        <column column-definition="booking_status" nullable="false" name="to_status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="reason">
+        <column length="1000" name="reason" />
+      </basic>
+      <basic name="relatedBookingId">
+        <column name="related_booking_id" />
+      </basic>
+      <basic name="occurredAt">
+        <column nullable="false" name="occurred_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.BookingIdempotency" access="FIELD" metadata-complete="true">
+    <table name="booking_idempotency" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="actorId">
+        <column nullable="false" name="actor_id" />
+      </basic>
+      <basic name="idempotencyKey">
+        <column nullable="false" length="128" name="idempotency_key" />
+      </basic>
+      <basic name="requestHash">
+        <column nullable="false" length="64" name="request_hash" />
+      </basic>
+      <basic name="responseBody">
+        <column column-definition="jsonb" nullable="false" name="response_body" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="createdAt">
+        <column nullable="false" name="created_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.BookingParticipant" access="FIELD" metadata-complete="true">
+    <table name="booking_participants" />
+    <attributes>
+      <embedded-id name="id" />
+      <many-to-one name="booking" target-entity="eiu.officehours.domain.model.Booking" fetch="LAZY" maps-id="bookingId">
+        <join-column name="booking_id" />
+      </many-to-one>
+      <many-to-one name="student" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" maps-id="studentId">
+        <join-column name="student_id" />
+      </many-to-one>
+      <basic name="joinedAt">
+        <column name="joined_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <embeddable class="eiu.officehours.domain.model.BookingParticipantId" access="FIELD" metadata-complete="true">
+    <attributes>
+      <basic name="bookingId">
+        <column name="booking_id" />
+      </basic>
+      <basic name="studentId">
+        <column name="student_id" />
+      </basic>
+    </attributes>
+  </embeddable>
+  <entity class="eiu.officehours.domain.model.Experiment" access="FIELD" metadata-complete="true">
+    <table name="experiments" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="experimentGroup" target-entity="eiu.officehours.domain.model.ExperimentGroup" fetch="LAZY" optional="false">
+        <join-column name="experiment_group_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="policy" target-entity="eiu.officehours.domain.model.AllocationPolicy" fetch="LAZY" optional="false">
+        <join-column name="policy_id" nullable="false" />
+      </many-to-one>
+      <basic name="policyOrder">
+        <column nullable="false" name="policy_order" />
+      </basic>
+      <basic name="giniSlotsPerStudent">
+        <column precision="6" scale="4" name="gini_slots_per_student" />
+      </basic>
+      <basic name="giniLecturerAccess">
+        <column precision="6" scale="4" name="gini_lecturer_access" />
+      </basic>
+      <basic name="maxMinRatio">
+        <column precision="10" scale="4" name="max_min_ratio" />
+      </basic>
+      <basic name="pctStudentsWithSlot">
+        <column precision="5" scale="2" name="pct_students_with_slot" />
+      </basic>
+      <basic name="slotUtilizationPct">
+        <column precision="5" scale="2" name="slot_utilization_pct" />
+      </basic>
+      <basic name="avgTimeToFillSeconds">
+        <column name="avg_time_to_fill_seconds" />
+      </basic>
+      <basic name="offerRejectionRatePct">
+        <column precision="5" scale="2" name="offer_rejection_rate_pct" />
+      </basic>
+      <basic name="avgWaitTimeSeconds">
+        <column name="avg_wait_time_seconds" />
+      </basic>
+      <basic name="waitTimeVariance">
+        <column precision="24" scale="4" name="wait_time_variance" />
+      </basic>
+      <basic name="resultSnapshot">
+        <column column-definition="jsonb" nullable="false" name="result_snapshot" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.ExperimentGroup" access="FIELD" metadata-complete="true">
+    <table name="experiment_groups" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="demandRun" target-entity="eiu.officehours.domain.model.SyntheticDemandRun" fetch="LAZY" optional="false">
+        <join-column name="demand_run_id" nullable="false" />
+      </many-to-one>
+      <basic name="seed">
+        <column nullable="false" name="seed" />
+      </basic>
+      <basic name="runAt">
+        <column name="run_at" />
+      </basic>
+      <basic name="policySnapshots">
+        <column column-definition="jsonb" nullable="false" name="policy_snapshots" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="engineVersion">
+        <column length="40" nullable="false" name="engine_version" />
+      </basic>
+      <basic name="metricsDefinition">
+        <column column-definition="jsonb" nullable="false" name="metrics_definition" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.LecturerProfile" access="FIELD" metadata-complete="true">
+    <table name="lecturer_profiles" />
+    <attributes>
+      <id name="userId">
+        <column name="user_id" />
+      </id>
+      <many-to-one name="user" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="user_id" insertable="false" updatable="false" />
+      </many-to-one>
+      <basic name="slug">
+        <column nullable="false" unique="true" length="80" name="slug" />
+      </basic>
+      <basic name="photoUrl">
+        <column name="photo_url" />
+      </basic>
+      <basic name="blurb">
+        <column length="280" name="blurb" />
+      </basic>
+      <basic name="specialty">
+        <column length="100" name="specialty" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.MeetingRecord" access="FIELD" metadata-complete="true">
+    <table name="meeting_records" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <one-to-one name="booking" target-entity="eiu.officehours.domain.model.Booking" fetch="LAZY" optional="false">
+        <join-column name="booking_id" nullable="false" unique="true" />
+      </one-to-one>
+      <basic name="attended">
+        <column nullable="false" name="attended" />
+      </basic>
+      <basic name="notes">
+        <column name="notes" />
+      </basic>
+      <basic name="recordedAt">
+        <column name="recorded_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.Notification" access="FIELD" metadata-complete="true">
+    <table name="notifications" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="sequenceNo">
+        <column insertable="false" updatable="false" name="sequence_no" />
+      </basic>
+      <basic name="dedupKey">
+        <column length="220" name="dedup_key" />
+      </basic>
+      <many-to-one name="user" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="user_id" nullable="false" />
+      </many-to-one>
+      <basic name="type">
+        <column nullable="false" length="50" name="type" />
+      </basic>
+      <basic name="payload">
+        <column column-definition="jsonb" nullable="false" name="payload" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="readAt">
+        <column name="read_at" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.NotificationDelivery" access="FIELD" metadata-complete="true">
+    <table name="notification_deliveries" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="userId">
+        <column nullable="false" name="user_id" />
+      </basic>
+      <basic name="notificationId">
+        <column name="notification_id" />
+      </basic>
+      <basic name="resetTokenId">
+        <column name="reset_token_id" />
+      </basic>
+      <basic name="kind">
+        <column nullable="false" length="30" name="kind" />
+      </basic>
+      <basic name="status">
+        <column nullable="false" length="20" name="status" />
+      </basic>
+      <basic name="dedupKey">
+        <column nullable="false" length="220" name="dedup_key" />
+      </basic>
+      <basic name="locale">
+        <column nullable="false" length="2" name="locale" />
+      </basic>
+      <basic name="attempts">
+        <column nullable="false" name="attempts" />
+      </basic>
+      <basic name="nextAttemptAt">
+        <column nullable="false" name="next_attempt_at" />
+      </basic>
+      <basic name="leaseUntil">
+        <column name="lease_until" />
+      </basic>
+      <basic name="claimToken">
+        <column name="claim_token" />
+      </basic>
+      <basic name="lastFailure">
+        <column length="100" name="last_failure" />
+      </basic>
+      <basic name="createdAt">
+        <column nullable="false" name="created_at" />
+      </basic>
+      <basic name="sentAt">
+        <column name="sent_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.PasswordResetToken" access="FIELD" metadata-complete="true">
+    <table name="password_reset_tokens" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="user" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="user_id" nullable="false" />
+      </many-to-one>
+      <basic name="tokenHash">
+        <column nullable="false" unique="true" name="token_hash" />
+      </basic>
+      <basic name="expiresAt">
+        <column nullable="false" name="expires_at" />
+      </basic>
+      <basic name="usedAt">
+        <column name="used_at" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.RecurringBooking" access="FIELD" metadata-complete="true">
+    <table name="recurring_bookings" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="student" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="student_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="lecturer" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="lecturer_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="semester" target-entity="eiu.officehours.domain.model.Semester" fetch="LAZY" optional="false">
+        <join-column name="semester_id" nullable="false" />
+      </many-to-one>
+      <basic name="dayOfWeek">
+        <column nullable="false" name="day_of_week" />
+        <jdbc-type-name>SMALLINT</jdbc-type-name>
+      </basic>
+      <basic name="startTime">
+        <column nullable="false" name="start_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="endTime">
+        <column nullable="false" name="end_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="skippedDates">
+        <column column-definition="jsonb" nullable="false" name="skipped_dates" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="isCancelled">
+        <column name="is_cancelled" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.RefreshToken" access="FIELD" metadata-complete="true">
+    <table name="refresh_tokens" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="user" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="user_id" nullable="false" />
+      </many-to-one>
+      <basic name="tokenHash">
+        <column nullable="false" unique="true" column-definition="text" name="token_hash" />
+      </basic>
+      <basic name="expiresAt">
+        <column nullable="false" name="expires_at" />
+      </basic>
+      <basic name="revokedAt">
+        <column name="revoked_at" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.ScheduleEntry" access="FIELD" metadata-complete="true">
+    <table name="schedule_entries" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="user" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="user_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="semester" target-entity="eiu.officehours.domain.model.Semester" fetch="LAZY" optional="false">
+        <join-column name="semester_id" nullable="false" />
+      </many-to-one>
+      <basic name="title">
+        <column nullable="false" length="200" name="title" />
+      </basic>
+      <basic name="subjectCode">
+        <column length="30" name="subject_code" />
+      </basic>
+      <basic name="subjectName">
+        <column length="150" name="subject_name" />
+      </basic>
+      <basic name="groupCode">
+        <column length="20" name="group_code" />
+      </basic>
+      <basic name="dayOfWeek">
+        <column nullable="false" name="day_of_week" />
+        <jdbc-type-name>SMALLINT</jdbc-type-name>
+      </basic>
+      <basic name="dateLabel">
+        <column length="20" name="date_label" />
+      </basic>
+      <basic name="startTime">
+        <column nullable="false" name="start_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="endTime">
+        <column nullable="false" name="end_time" />
+        <jdbc-type-name>LOCAL_TIME</jdbc-type-name>
+      </basic>
+      <basic name="room">
+        <column length="100" name="room" />
+      </basic>
+      <basic name="locationType">
+        <column nullable="false" column-definition="schedule_location_type" name="location_type" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="lecturerName">
+        <column length="150" name="lecturer_name" />
+      </basic>
+      <basic name="colorHue">
+        <column length="20" name="color_hue" />
+      </basic>
+      <basic name="notes">
+        <column name="notes" />
+      </basic>
+      <basic name="source">
+        <column length="20" name="source" />
+      </basic>
+      <many-to-one name="importBatch" target-entity="eiu.officehours.domain.model.ScheduleImport" fetch="LAZY">
+        <join-column name="import_batch_id" />
+      </many-to-one>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.ScheduleImport" access="FIELD" metadata-complete="true">
+    <table name="schedule_imports" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="semester" target-entity="eiu.officehours.domain.model.Semester" fetch="LAZY" optional="false">
+        <join-column name="semester_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="uploadedBy" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="uploaded_by" nullable="false" />
+      </many-to-one>
+      <many-to-one name="targetUser" target-entity="eiu.officehours.domain.model.User" fetch="LAZY">
+        <join-column name="target_user_id" />
+      </many-to-one>
+      <basic name="sourceFiles">
+        <column name="source_files" column-definition="text[]" />
+        <jdbc-type-name>ARRAY</jdbc-type-name>
+      </basic>
+      <basic name="mode">
+        <column nullable="false" column-definition="import_mode" name="mode" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="status">
+        <column nullable="false" column-definition="import_status" name="status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="rowsProcessed">
+        <column name="rows_processed" />
+      </basic>
+      <basic name="rowsAdded">
+        <column name="rows_added" />
+      </basic>
+      <basic name="rowsReplaced">
+        <column name="rows_replaced" />
+      </basic>
+      <basic name="rowsFailed">
+        <column name="rows_failed" />
+      </basic>
+      <basic name="rowsSkipped">
+        <column name="rows_skipped" />
+      </basic>
+      <basic name="errorLog">
+        <column column-definition="jsonb" name="error_log" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+      <basic name="completedAt">
+        <column name="completed_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.Semester" access="FIELD" metadata-complete="true">
+    <table name="semesters" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="name">
+        <column nullable="false" length="100" name="name" />
+      </basic>
+      <basic name="startDate">
+        <column nullable="false" name="start_date" />
+      </basic>
+      <basic name="endDate">
+        <column nullable="false" name="end_date" />
+      </basic>
+      <basic name="isActive">
+        <column name="is_active" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.Slot" access="FIELD" metadata-complete="true">
+    <table name="slots" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="lecturer" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="lecturer_id" nullable="false" />
+      </many-to-one>
+      <many-to-one name="rule" target-entity="eiu.officehours.domain.model.AvailabilityRule" fetch="LAZY">
+        <join-column name="rule_id" />
+      </many-to-one>
+      <many-to-one name="exception" target-entity="eiu.officehours.domain.model.AvailabilityException" fetch="LAZY">
+        <join-column name="exception_id" />
+      </many-to-one>
+      <basic name="published">
+        <column nullable="false" name="published" />
+      </basic>
+      <basic name="startAt">
+        <column nullable="false" name="start_at" />
+      </basic>
+      <basic name="endAt">
+        <column nullable="false" name="end_at" />
+      </basic>
+      <basic name="waitlistCheckedAt">
+        <column name="waitlist_checked_at" />
+      </basic>
+      <basic name="meetingUrl">
+        <column length="500" name="meeting_url" />
+      </basic>
+      <basic name="capacity">
+        <column name="capacity" />
+      </basic>
+      <basic name="status">
+        <column nullable="false" column-definition="slot_status" name="status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.SyntheticDemandRun" access="FIELD" metadata-complete="true">
+    <table name="synthetic_demand_runs" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="seed">
+        <column nullable="false" name="seed" />
+      </basic>
+      <basic name="popularitySkew">
+        <column precision="5" scale="2" name="popularity_skew" />
+      </basic>
+      <basic name="arrivalPattern">
+        <column length="30" name="arrival_pattern" />
+      </basic>
+      <basic name="numStudents">
+        <column nullable="false" name="num_students" />
+      </basic>
+      <basic name="numLecturers">
+        <column nullable="false" name="num_lecturers" />
+      </basic>
+      <basic name="generatedAt">
+        <column name="generated_at" />
+      </basic>
+      <basic name="dataset">
+        <column column-definition="jsonb" nullable="false" name="dataset" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="eventCount">
+        <column name="event_count" />
+      </basic>
+      <basic name="candidateCount">
+        <column name="candidate_count" />
+      </basic>
+      <basic name="datasetHash">
+        <column length="64" name="dataset_hash" />
+      </basic>
+      <basic name="modelVersion">
+        <column length="40" nullable="false" name="model_version" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.User" access="FIELD" metadata-complete="true">
+    <table name="users" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="email">
+        <column unique="true" nullable="false" column-definition="citext" name="email" />
+      </basic>
+      <basic name="passwordHash">
+        <column nullable="false" name="password_hash" />
+      </basic>
+      <basic name="fullName">
+        <column nullable="false" length="150" name="full_name" />
+      </basic>
+      <basic name="role">
+        <column nullable="false" column-definition="user_role" name="role" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="department">
+        <column length="100" name="department" />
+      </basic>
+      <basic name="notificationPrefs">
+        <column column-definition="jsonb" nullable="false" name="notification_prefs" />
+        <jdbc-type-name>JSON</jdbc-type-name>
+      </basic>
+      <basic name="isActive">
+        <column name="is_active" />
+      </basic>
+      <basic name="authVersion">
+        <column nullable="false" name="auth_version" />
+      </basic>
+      <basic name="createdAt">
+        <column name="created_at" />
+      </basic>
+      <basic name="updatedAt">
+        <column name="updated_at" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.WaitlistEntry" access="FIELD" metadata-complete="true">
+    <table name="waitlist_entries" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <many-to-one name="slot" target-entity="eiu.officehours.domain.model.Slot" fetch="LAZY" optional="false">
+        <join-column name="slot_id" nullable="false" updatable="false" />
+      </many-to-one>
+      <many-to-one name="student" target-entity="eiu.officehours.domain.model.User" fetch="LAZY" optional="false">
+        <join-column name="student_id" nullable="false" updatable="false" />
+      </many-to-one>
+      <basic name="requestedAt">
+        <column name="requested_at" />
+      </basic>
+      <basic name="priorityScore">
+        <column precision="10" scale="4" name="priority_score" />
+      </basic>
+      <basic name="status">
+        <column nullable="false" column-definition="waitlist_status" name="status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="offeredAt">
+        <column name="offered_at" />
+      </basic>
+      <basic name="offerExpiresAt">
+        <column name="offer_expires_at" />
+      </basic>
+      <basic name="offerVersion">
+        <column name="offer_version" />
+      </basic>
+      <basic name="fulfilledBookingId">
+        <column name="fulfilled_booking_id" />
+      </basic>
+    </attributes>
+  </entity>
+  <entity class="eiu.officehours.domain.model.WaitlistEvent" access="FIELD" metadata-complete="true">
+    <table name="waitlist_events" />
+    <attributes>
+      <id name="id">
+        <column name="id" />
+        <generated-value strategy="UUID" />
+      </id>
+      <basic name="sequenceNo">
+        <column insertable="false" updatable="false" name="sequence_no" />
+      </basic>
+      <many-to-one name="waitlistEntry" target-entity="eiu.officehours.domain.model.WaitlistEntry" fetch="LAZY" optional="false">
+        <join-column name="waitlist_entry_id" />
+      </many-to-one>
+      <basic name="actorId">
+        <column name="actor_id" />
+      </basic>
+      <basic name="action">
+        <column nullable="false" length="30" name="action" />
+      </basic>
+      <basic name="fromStatus">
+        <column column-definition="waitlist_status" name="from_status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="toStatus">
+        <column column-definition="waitlist_status" nullable="false" name="to_status" />
+        <jdbc-type-name>NAMED_ENUM</jdbc-type-name>
+      </basic>
+      <basic name="offerVersion">
+        <column nullable="false" name="offer_version" />
+      </basic>
+      <basic name="bookingId">
+        <column name="booking_id" />
+      </basic>
+      <basic name="reason">
+        <column length="255" name="reason" />
+      </basic>
+      <basic name="occurredAt">
+        <column nullable="false" name="occurred_at" />
+      </basic>
+    </attributes>
+  </entity>
+</entity-mappings>

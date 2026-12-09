@@ -1,0 +1,72 @@
+{
+  "now": "2026-10-26T00:00:00Z",
+  "seed": 1337,
+  "candidates": [
+    {
+      "waitlistEntryId": "00000000-0000-0000-0000-000000000001",
+      "studentId": "00000000-0000-0000-0000-000000000001",
+      "requestedAt": "2026-10-25T22:00:00Z",
+      "daysSinceLastMeetingThisLecturer": 5,
+      "daysSinceLastMeetingAnyLecturer": null,
+      "recentAccessCount": 0,
+      "eligible": true
+    },
+    {
+      "waitlistEntryId": "00000000-0000-0000-0000-000000000002",
+      "studentId": "00000000-0000-0000-0000-000000000002",
+      "requestedAt": "2026-10-25T19:00:00Z",
+      "daysSinceLastMeetingThisLecturer": 80,
+      "daysSinceLastMeetingAnyLecturer": null,
+      "recentAccessCount": 1,
+      "eligible": true
+    },
+    {
+      "waitlistEntryId": "00000000-0000-0000-0000-000000000003",
+      "studentId": "00000000-0000-0000-0000-000000000003",
+      "requestedAt": "2026-10-25T23:00:00Z",
+      "daysSinceLastMeetingThisLecturer": 20,
+      "daysSinceLastMeetingAnyLecturer": null,
+      "recentAccessCount": 0,
+      "eligible": true
+    }
+  ],
+  "expected": {
+    "FCFS": {
+      "winner": "00000000-0000-0000-0000-000000000002",
+      "scores": [
+        0.5,
+        1.0,
+        0.0
+      ]
+    },
+    "NEED": {
+      "winner": "00000000-0000-0000-0000-000000000002",
+      "scores": [
+        0.0556,
+        0.8889,
+        0.2222
+      ]
+    },
+    "ROUND_ROBIN": {
+      "winner": "00000000-0000-0000-0000-000000000001",
+      "scores": [
+        0.5,
+        1.0,
+        0.0
+      ]
+    },
+    "HYBRID": {
+      "winner": "00000000-0000-0000-0000-000000000002",
+      "scores": [
+        0.1432,
+        0.5374,
+        0.1637
+      ]
+    }
+  },
+  "randomDraws": {
+    "00000000-0000-0000-0000-000000000001": 0.5592985162511468,
+    "00000000-0000-0000-0000-000000000002": 0.42025395040400326,
+    "00000000-0000-0000-0000-000000000003": 0.2538233438972384
+  }
+}

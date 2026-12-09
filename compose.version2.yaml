@@ -1,0 +1,4 @@
+# Use with compose.yaml; replaces the same backend service on the same port.
+services:
+  backend:
+    build: ./backend/version2

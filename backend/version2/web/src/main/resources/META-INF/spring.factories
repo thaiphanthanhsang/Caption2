@@ -1,0 +1,5 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+eiu.officehours.infrastructure.configuration.LocalEnvironmentPostProcessor
+
+org.springframework.context.ApplicationContextInitializer=\
+eiu.officehours.infrastructure.booking.UtcInitializer
